@@ -1,7 +1,5 @@
 import { h, render } from "./vdom.js";
-
 import * as api from "./api.js";
-
 import { navigate, startRouter } from "./router.js";
 
 const root = document.querySelector("#app");
@@ -13,15 +11,11 @@ const state = {
     name: "auth",
     path: "/login",
   },
-
   posts: [],
   selectedPost: null,
-
   loading: false,
-
   message: "",
   messageType: "",
-
   deleteModalOpen: false,
 };
 
@@ -36,7 +30,6 @@ const queueFlashMessage = (message, type = "success") => {
 
 const setState = (nextState) => {
   Object.assign(state, nextState);
-
   renderApp();
 };
 
@@ -65,6 +58,10 @@ const Message = () => {
     },
     state.message,
   );
+};
+
+const getFormValue = (formData, name) => {
+  return String(formData.get(name) ?? "");
 };
 
 const FormField = ({
@@ -104,7 +101,6 @@ const FormField = ({
     {
       className: "form-group",
     },
-
     h(
       "label",
       {
@@ -112,7 +108,6 @@ const FormField = ({
       },
       label,
     ),
-
     control,
   );
 };
@@ -129,11 +124,9 @@ const AuthView = () => {
       {
         className: "page-header",
       },
-
       h(
         "div",
         {},
-
         h(
           "p",
           {
@@ -141,7 +134,6 @@ const AuthView = () => {
           },
           "V-DOM SPA Community",
         ),
-
         h("h1", {}, "커뮤니티"),
       ),
     ),
@@ -151,9 +143,7 @@ const AuthView = () => {
       {
         className: "card",
       },
-
       h("h2", {}, "로그인"),
-
       h(
         "form",
         {
@@ -163,9 +153,8 @@ const AuthView = () => {
             const formData = new FormData(event.currentTarget);
 
             handleLogin({
-              email: String(formData.get("email")).trim(),
-
-              password: String(formData.get("password")),
+              email: getFormValue(formData, "email").trim(),
+              password: getFormValue(formData, "password"),
             });
           },
         },
@@ -202,9 +191,7 @@ const AuthView = () => {
       {
         className: "card",
       },
-
       h("h2", {}, "회원가입"),
-
       h(
         "form",
         {
@@ -214,11 +201,9 @@ const AuthView = () => {
             const formData = new FormData(event.currentTarget);
 
             handleSignup({
-              email: String(formData.get("email")).trim(),
-
-              password: String(formData.get("password")),
-
-              nickname: String(formData.get("nickname")).trim(),
+              email: getFormValue(formData, "email").trim(),
+              password: getFormValue(formData, "password"),
+              nickname: getFormValue(formData, "nickname").trim(),
             });
           },
         },
@@ -271,7 +256,6 @@ const PostCard = (post) => {
     {
       className: "post-item",
       tabIndex: 0,
-
       onClick: openPost,
 
       onKeyDown: (event) => {
@@ -328,7 +312,6 @@ const PostsView = () => {
           {
             type: "button",
             className: "secondary-button",
-
             onClick: handleLogout,
           },
           "로그아웃",
@@ -338,7 +321,6 @@ const PostsView = () => {
           "button",
           {
             type: "button",
-
             onClick: () => {
               navigate("/posts/new");
             },
@@ -364,7 +346,6 @@ const PostsView = () => {
           {
             className: "card empty-state",
           },
-
           h("p", {}, "등록된 게시글이 없습니다."),
         )
       : null,
@@ -374,7 +355,6 @@ const PostsView = () => {
       {
         className: "post-list",
       },
-
       state.posts.map((post) => PostCard(post)),
     ),
 
@@ -426,9 +406,8 @@ const CreateView = () => {
             const formData = new FormData(event.currentTarget);
 
             handleCreatePost({
-              title: String(formData.get("title")).trim(),
-
-              content: String(formData.get("content")).trim(),
+              title: getFormValue(formData, "title").trim(),
+              content: getFormValue(formData, "content").trim(),
             });
           },
         },
@@ -485,11 +464,8 @@ const DeleteModal = () => {
       "section",
       {
         className: "modal-card",
-
         role: "dialog",
-
         "aria-modal": "true",
-
         "aria-labelledby": "delete-modal-title",
 
         onClick: (event) => {
@@ -517,9 +493,7 @@ const DeleteModal = () => {
           "button",
           {
             type: "button",
-
             className: "secondary-button",
-
             disabled: state.loading,
 
             onClick: () => {
@@ -535,11 +509,8 @@ const DeleteModal = () => {
           "button",
           {
             type: "button",
-
             className: "danger-button",
-
             disabled: state.loading,
-
             onClick: handleDeletePost,
           },
           state.loading ? "삭제 중..." : "확인",
@@ -556,13 +527,11 @@ const DetailView = () => {
       {
         className: "container",
       },
-
       h(
         "section",
         {
           className: "card",
         },
-
         h("p", {}, "게시글을 불러오는 중입니다."),
       ),
     );
@@ -580,7 +549,6 @@ const DetailView = () => {
         {
           className: "page-header",
         },
-
         h("h1", {}, "게시글 상세"),
       ),
 
@@ -602,7 +570,6 @@ const DetailView = () => {
           "button",
           {
             type: "button",
-
             onClick: () => {
               navigate("/posts");
             },
@@ -633,7 +600,6 @@ const DetailView = () => {
         "button",
         {
           type: "button",
-
           className: "secondary-button",
 
           onClick: () => {
@@ -663,6 +629,14 @@ const DetailView = () => {
       h(
         "p",
         {
+          className: "post-meta",
+        },
+        `조회수: ${post.viewCount}`,
+      ),
+
+      h(
+        "p",
+        {
           className: "post-content",
         },
         post.content,
@@ -686,9 +660,8 @@ const DetailView = () => {
             const formData = new FormData(event.currentTarget);
 
             handleUpdatePost({
-              title: String(formData.get("title")).trim(),
-
-              content: String(formData.get("content")).trim(),
+              title: getFormValue(formData, "title").trim(),
+              content: getFormValue(formData, "content").trim(),
             });
           },
         },
@@ -728,9 +701,7 @@ const DetailView = () => {
             "button",
             {
               type: "button",
-
               className: "danger-button",
-
               disabled: state.loading,
 
               onClick: () => {
@@ -772,7 +743,6 @@ const NotFoundView = () => {
         "button",
         {
           type: "button",
-
           onClick: () => {
             navigate("/posts");
           },
@@ -810,7 +780,6 @@ async function handleLogin(data) {
   if (!data.email || !data.password) {
     setState({
       message: "이메일과 비밀번호를 입력해주세요.",
-
       messageType: "error",
     });
 
@@ -819,9 +788,7 @@ async function handleLogin(data) {
 
   setState({
     loading: true,
-
     message: "로그인 요청 중입니다.",
-
     messageType: "",
   });
 
@@ -834,9 +801,7 @@ async function handleLogin(data) {
   } catch (error) {
     setState({
       loading: false,
-
       message: error.message,
-
       messageType: "error",
     });
   }
@@ -846,7 +811,6 @@ async function handleSignup(data) {
   if (!data.email || !data.password || !data.nickname) {
     setState({
       message: "회원가입 정보를 모두 입력해주세요.",
-
       messageType: "error",
     });
 
@@ -855,9 +819,7 @@ async function handleSignup(data) {
 
   setState({
     loading: true,
-
     message: "회원가입 요청 중입니다.",
-
     messageType: "",
   });
 
@@ -866,18 +828,14 @@ async function handleSignup(data) {
 
     setState({
       loading: false,
-
       message:
         typeof response === "string" ? response : "회원가입이 완료되었습니다.",
-
       messageType: "success",
     });
   } catch (error) {
     setState({
       loading: false,
-
       message: error.message,
-
       messageType: "error",
     });
   }
@@ -887,7 +845,6 @@ async function handleCreatePost(data) {
   if (!data.title || !data.content) {
     setState({
       message: "제목과 내용을 모두 입력해주세요.",
-
       messageType: "error",
     });
 
@@ -896,9 +853,7 @@ async function handleCreatePost(data) {
 
   setState({
     loading: true,
-
     message: "게시글을 작성하는 중입니다.",
-
     messageType: "",
   });
 
@@ -909,7 +864,6 @@ async function handleCreatePost(data) {
 
     if (createdPost?.id) {
       navigate(`/posts/${createdPost.id}`);
-
       return;
     }
 
@@ -917,9 +871,7 @@ async function handleCreatePost(data) {
   } catch (error) {
     setState({
       loading: false,
-
       message: error.message,
-
       messageType: "error",
     });
   }
@@ -929,7 +881,6 @@ async function handleUpdatePost(data) {
   if (!data.title || !data.content) {
     setState({
       message: "제목과 내용을 모두 입력해주세요.",
-
       messageType: "error",
     });
 
@@ -938,9 +889,7 @@ async function handleUpdatePost(data) {
 
   setState({
     loading: true,
-
     message: "게시글을 수정하는 중입니다.",
-
     messageType: "",
   });
 
@@ -949,19 +898,14 @@ async function handleUpdatePost(data) {
 
     setState({
       selectedPost: updatedPost,
-
       loading: false,
-
       message: "게시글 수정이 완료되었습니다.",
-
       messageType: "success",
     });
   } catch (error) {
     setState({
       loading: false,
-
       message: error.message,
-
       messageType: "error",
     });
   }
@@ -974,9 +918,7 @@ async function handleDeletePost() {
 
   setState({
     loading: true,
-
     message: "게시글을 삭제하는 중입니다.",
-
     messageType: "",
   });
 
@@ -991,20 +933,38 @@ async function handleDeletePost() {
   } catch (error) {
     setState({
       loading: false,
-
       deleteModalOpen: false,
-
       message: error.message,
-
       messageType: "error",
     });
   }
 }
 
-function handleLogout() {
-  queueFlashMessage("로그아웃되었습니다.");
+async function handleLogout() {
+  setState({
+    loading: true,
+    message: "로그아웃하는 중입니다.",
+    messageType: "",
+  });
 
-  navigate("/login");
+  try {
+    await api.logout();
+
+    state.posts = [];
+    state.selectedPost = null;
+
+    queueFlashMessage("로그아웃되었습니다.");
+
+    navigate("/login", {
+      replace: true,
+    });
+  } catch (error) {
+    setState({
+      loading: false,
+      message: error.message,
+      messageType: "error",
+    });
+  }
 }
 
 async function loadPosts(route) {
@@ -1026,11 +986,8 @@ async function loadPosts(route) {
 
     setState({
       posts: [],
-
       loading: false,
-
       message: error.message,
-
       messageType: "error",
     });
   }
@@ -1046,7 +1003,6 @@ async function loadPost(route) {
 
     setState({
       selectedPost: post,
-
       loading: false,
     });
   } catch (error) {
@@ -1056,18 +1012,17 @@ async function loadPost(route) {
 
     console.error("게시글 상세 조회 오류:", error);
 
-    const errorMessage =
-      error.message === "백엔드 서버에 연결할 수 없습니다."
-        ? error.message
-        : MISSING_POST_MESSAGE;
+    const isMissingPost =
+      error.status === 404 || error.code === "post_not_found";
+
+    const errorMessage = isMissingPost
+      ? MISSING_POST_MESSAGE
+      : error.message || "게시글을 불러오지 못했습니다.";
 
     setState({
       selectedPost: null,
-
       loading: false,
-
       message: errorMessage,
-
       messageType: "error",
     });
   }
@@ -1080,7 +1035,6 @@ async function handleRouteChange(route) {
 
   Object.assign(state, {
     route,
-
     selectedPost: null,
 
     loading: route.name === "posts" || route.name === "post-detail",

@@ -11,20 +11,15 @@ const contentElement = document.querySelector("#post-content");
 const updateTitle = document.querySelector("#update-title");
 const updateContent = document.querySelector("#update-content");
 
-// 커스텀 삭제 모달 요소
 const deleteDialog = document.querySelector("#delete-dialog");
 const cancelDeleteButton = document.querySelector("#cancel-delete-button");
 const confirmDeleteButton = document.querySelector("#confirm-delete-button");
 
-// URL에서 게시글 ID 가져오기
 const params = new URLSearchParams(window.location.search);
 const postId = params.get("id");
 
 console.log("커스텀 삭제 모달이 적용된 post_detail.js가 로드되었습니다.");
 
-/**
- * 화면 메시지 출력
- */
 const showMessage = (message, type = "") => {
   detailMessage.textContent = message;
 
@@ -41,9 +36,6 @@ const showMessage = (message, type = "") => {
   detailMessage.className = "message";
 };
 
-/**
- * 서버의 오류 응답에서 메시지 추출
- */
 const getErrorMessage = async (response, fallbackMessage) => {
   try {
     const errorData = await response.json();
@@ -54,9 +46,6 @@ const getErrorMessage = async (response, fallbackMessage) => {
   }
 };
 
-/**
- * 게시글 상세 조회
- */
 const loadPost = async () => {
   if (!postId) {
     showMessage("게시글 ID가 없습니다.", "error");
@@ -102,9 +91,6 @@ const loadPost = async () => {
   }
 };
 
-/**
- * 게시글 수정
- */
 updateForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -164,33 +150,20 @@ updateForm.addEventListener("submit", async (event) => {
   }
 });
 
-/**
- * 삭제 버튼 클릭
- * 브라우저 기본 confirm이 아니라 커스텀 dialog를 연다.
- */
 deleteButton.addEventListener("click", () => {
   deleteDialog.showModal();
 });
 
-/**
- * 삭제 취소
- */
 cancelDeleteButton.addEventListener("click", () => {
   deleteDialog.close();
 });
 
-/**
- * 모달 바깥의 어두운 영역을 클릭하면 닫기
- */
 deleteDialog.addEventListener("click", (event) => {
   if (event.target === deleteDialog) {
     deleteDialog.close();
   }
 });
 
-/**
- * 삭제 확인
- */
 confirmDeleteButton.addEventListener("click", async () => {
   confirmDeleteButton.disabled = true;
   cancelDeleteButton.disabled = true;
@@ -219,7 +192,6 @@ confirmDeleteButton.addEventListener("click", async () => {
 
     showMessage("게시글이 삭제되었습니다.", "success");
 
-    // 브라우저 기본 alert 없이 잠시 후 목록으로 이동
     setTimeout(() => {
       window.location.replace("./posts.html");
     }, 600);
